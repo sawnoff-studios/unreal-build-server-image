@@ -14,6 +14,8 @@ Builds an EC2 Image Builder AMI for an Unreal Engine build server
 
 ## Required IAM policy:
 
+Replace `[Region]` and `[AccountId]` with your own values.
+
 ```
 {
 	"Version": "2012-10-17",
@@ -22,7 +24,7 @@ Builds an EC2 Image Builder AMI for an Unreal Engine build server
 			"Sid": "PublishToSNS",
 			"Effect": "Allow",
 			"Action": "SNS:Publish",
-			"Resource": "*"
+			"Resource": "arn:aws:sns:[Region]:[AccountId]:UnrealBuildServerImage"
 		},
 		{
 			"Sid": "ManageIAM",
@@ -51,7 +53,7 @@ Builds an EC2 Image Builder AMI for an Unreal Engine build server
 			"Sid": "CreateServiceLinkedRole",
 			"Effect": "Allow",
 			"Action": "iam:CreateServiceLinkedRole",
-			"Resource": "arn:aws:iam::*:role/aws-service-role/://amazonaws.com",
+			"Resource": "arn:aws:iam::*:role/aws-service-role/spotfleet.amazonaws.com/AWSServiceRoleForEC2SpotFleet",
 			"Condition": {
 				"StringLike": {
 					"iam:AWSServiceName": "spotfleet.amazonaws.com"
@@ -109,7 +111,7 @@ Builds an EC2 Image Builder AMI for an Unreal Engine build server
 				"secretsmanager:DescribeSecret",
 				"secretsmanager:PutSecretValue"
 			],
-			"Resource": "*"
+			"Resource": "arn:aws:secretsmanager:[Region]:[AccountId]:secret:/github/actions/runner-app-*"
 		}
 	]
 }
