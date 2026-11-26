@@ -443,7 +443,7 @@ Resources:
                       $exitCode = $process.ExitCode
                       Write-Host "Visual Studio installer exited with code: $exitCode"
         
-                      if ($exitCode -ne 0) {
+                      if ($exitCode -notin 0, 3010) {
                         throw "Visual Studio installation failed with exit code $exitCode"
                       }
         
