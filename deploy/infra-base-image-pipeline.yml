@@ -124,23 +124,33 @@ Resources:
                 inputs:
                   commands:
                     - |
+                      $ErrorActionPreference = "Stop"
                       $url = "https://awscli.amazonaws.com/AWSCLIV2.msi"
                       $installer = "C:\Windows\Temp\AWSCLIV2.msi"
                       Invoke-WebRequest `
                         -Uri $url `
                         -OutFile $installer
 
-                      Start-Process `
+                      $process = Start-Process `
                         -FilePath "msiexec.exe" `
                         -ArgumentList "/i C:\Windows\Temp\AWSCLIV2.msi /qn /norestart" `
-                        -Wait
+                        -Wait `
+                        -PassThru
+
+                      if ($process.ExitCode -notin 0, 3010) {
+                        throw "AWS CLI installation failed with exit code $($process.ExitCode)"
+                      }
 
               - name: VerifyAwsCli
                 action: ExecutePowerShell
                 inputs:
                   commands:
                     - |
+                      $ErrorActionPreference = "Stop"
                       aws --version
+                      if ($LASTEXITCODE -ne 0) {
+                        throw "AWS CLI verification failed with exit code $LASTEXITCODE"
+                      }
   
 
   # Custom component to install CloudWatch Agent
@@ -164,6 +174,7 @@ Resources:
                 inputs:
                   commands:
                     - |
+                      $ErrorActionPreference = "Stop"
                       $url = "https://s3.amazonaws.com/amazoncloudwatch-agent/windows/amd64/latest/amazon-cloudwatch-agent.msi"
                       $installer = "C:\Windows\Temp\amazon-cloudwatch-agent.msi"
                       Invoke-WebRequest `
@@ -175,10 +186,16 @@ Resources:
                 inputs:
                   commands:
                     - |
-                      Start-Process `
+                      $ErrorActionPreference = "Stop"
+                      $process = Start-Process `
                         -FilePath "msiexec.exe" `
                         -ArgumentList "/i C:\Windows\Temp\amazon-cloudwatch-agent.msi /qn /norestart" `
-                        -Wait
+                        -Wait `
+                        -PassThru
+
+                      if ($process.ExitCode -notin 0, 3010) {
+                        throw "CloudWatch Agent installation failed with exit code $($process.ExitCode)"
+                      }
 
               - name: VerifyCloudWatchAgent
                 action: ExecutePowerShell
@@ -213,6 +230,7 @@ Resources:
                 inputs:
                   commands:
                     - |
+                      $ErrorActionPreference = "Stop"
                       $url = "https://github.com/ip7z/7zip/releases/download/26.02/7z2602-x64.exe"
                       $installer = "C:\Windows\Temp\7ZipInstaller.exe"
                       Invoke-WebRequest `
@@ -224,10 +242,16 @@ Resources:
                 inputs:
                   commands:
                     - |
-                      Start-Process `
+                      $ErrorActionPreference = "Stop"
+                      $process = Start-Process `
                         -FilePath "C:\Windows\Temp\7ZipInstaller.exe" `
                         -ArgumentList "/S" `
-                        -Wait
+                        -Wait `
+                        -PassThru
+
+                      if ($process.ExitCode -ne 0) {
+                        throw "7-Zip installation failed with exit code $($process.ExitCode)"
+                      }
 
               - name: Verify7Zip
                 action: ExecutePowerShell
@@ -262,6 +286,7 @@ Resources:
                 inputs:
                   commands:
                     - |
+                      $ErrorActionPreference = "Stop"
                       $url = "https://github.com/git-for-windows/git/releases/download/v2.55.0.windows.2/Git-2.55.0.2-64-bit.exe"
                       $installer = "C:\Windows\Temp\GitInstaller.exe"
                       Invoke-WebRequest `
@@ -273,17 +298,27 @@ Resources:
                 inputs:
                   commands:
                     - |
-                      Start-Process `
+                      $ErrorActionPreference = "Stop"
+                      $process = Start-Process `
                         -FilePath "C:\Windows\Temp\GitInstaller.exe" `
                         -ArgumentList "/VERYSILENT /NORESTART" `
-                        -Wait
+                        -Wait `
+                        -PassThru
+
+                      if ($process.ExitCode -ne 0) {
+                        throw "Git installation failed with exit code $($process.ExitCode)"
+                      }
 
               - name: VerifyGit
                 action: ExecutePowerShell
                 inputs:
                   commands:
                     - |
+                      $ErrorActionPreference = "Stop"
                       git --version
+                      if ($LASTEXITCODE -ne 0) {
+                        throw "Git verification failed with exit code $LASTEXITCODE"
+                      }
 
 
   # Custom component to install Git LFS
@@ -307,6 +342,7 @@ Resources:
                 inputs:
                   commands:
                     - |
+                      $ErrorActionPreference = "Stop"
                       $url = "https://github.com/git-lfs/git-lfs/releases/download/v3.4.0/git-lfs-windows-v3.4.0.exe"
                       $installer = "C:\Windows\Temp\GitLfsInstaller.exe"
                       Invoke-WebRequest `
@@ -318,17 +354,27 @@ Resources:
                 inputs:
                   commands:
                     - |
-                      Start-Process `
+                      $ErrorActionPreference = "Stop"
+                      $process = Start-Process `
                         -FilePath "C:\Windows\Temp\GitLfsInstaller.exe" `
                         -ArgumentList "/SP- /VERYSILENT /SUPPRESSMSGBOXES /NORESTART" `
-                        -Wait
+                        -Wait `
+                        -PassThru
+
+                      if ($process.ExitCode -ne 0) {
+                        throw "Git LFS installation failed with exit code $($process.ExitCode)"
+                      }
 
               - name: VerifyGitLfs
                 action: ExecutePowerShell
                 inputs:
                   commands:
                     - |
+                      $ErrorActionPreference = "Stop"
                       git lfs --version
+                      if ($LASTEXITCODE -ne 0) {
+                        throw "Git LFS verification failed with exit code $LASTEXITCODE"
+                      }
         
               - name: ConfigureGitLfs
                 action: ExecutePowerShell

@@ -180,6 +180,10 @@ Resources:
 
                       Write-Host "Extracting Unreal Engine binaries..."
                       & $7ZipExePath x -o"C:\Program Files\Epic Games\" $ZipFilePath -y
+                      if ($LASTEXITCODE -ne 0) {
+                        throw "Unreal Engine extraction failed with exit code $LASTEXITCODE"
+                      }
+
                       Remove-Item -Path $ZipFilePath -Force
         
               - name: SetFolderPermissions
@@ -188,6 +192,9 @@ Resources:
                   commands:
                     - |
                       icacls "C:\Program Files\Epic Games\UE_${UnrealMajorVersion}.${UnrealMinorVersion}" /grant "NT AUTHORITY\NETWORK SERVICE:(OI)(CI)M" /T /C /Q
+                      if ($LASTEXITCODE -ne 0) {
+                        throw "Setting Unreal Engine folder permissions failed with exit code $LASTEXITCODE"
+                      }
         
               - name: VerifyUnrealEngine
                 action: ExecutePowerShell
