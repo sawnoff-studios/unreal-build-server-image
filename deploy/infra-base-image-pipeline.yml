@@ -31,7 +31,7 @@ Parameters:
 
   GitInstallerUrl:
     Type: String
-    Default: https://github.com/git-for-windows/git/releases/download/v2.55.0.windows.2/Git-2.55.0.2-64-bit.exe
+    Default: https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.1/Git-2.56.1-64-bit.exe
     Description: URL of the Git for Windows installer
 
   GitLfsInstallerUrl:
