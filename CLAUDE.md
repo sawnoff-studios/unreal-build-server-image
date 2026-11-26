@@ -1,0 +1,54 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+CloudFormation templates and GitHub Actions workflows that build Windows Server 2025 AMIs for self-hosted Unreal Engine build servers using EC2 Image Builder, plus a small SAM Lambda that issues GitHub Actions runner registration tokens. Everything deploys to `ap-southeast-2` through GitHub Actions (OIDC role in the `IAM_ROLE` secret). There is no local build or test suite.
+
+## Commands
+
+There are no tests. Useful checks before committing:
+
+```sh
+sam validate --template-file deploy/infra-runner-token-lambda.yml   # SAM template
+cfn-lint deploy/*.yml                                                # if installed (it isn't by default here)
+```
+
+Image builds are started manually, after the stacks exist:
+
+```sh
+gh workflow run run-base-image-pipeline.yml
+gh workflow run run-image-pipeline-5.7.yml   # one workflow per engine version
+```
+
+**Pushing to `main` deploys.** The `deploy-*` workflows run on pushes that touch their templates. `deploy-image-pipelines.yml` deletes and recreates every image pipeline stack (base + all engine versions), so don't push casually.
+
+## Architecture
+
+Stacks depend on each other through CloudFormation exports, so they must be deployed in this order:
+
+1. **Log bucket** (`infra-log-bucket.yml`) exports `ImageBuilderLogBucketName`, imported by both pipeline templates.
+2. **Base image pipeline** (`infra-base-image-pipeline.yml`) installs the AWS CLI, CloudWatch Agent, 7-Zip, Git (with its bundled Git LFS), the GitHub Actions runner and Visual Studio 2022. It exports `UnrealBuildServerBaseImage`, an Image Builder image ARN ending in `/x.x.x` so engine builds always use the latest base image. Image ARNs are lowercase, which is why the template has a small Lambda-backed `Custom::Lowercase` resource.
+3. **Engine image pipelines** (`infra-image-pipeline.yml`): one stack per Unreal version from a single template, parameterised by `UnrealMajorVersion`/`UnrealMinorVersion`. Each downloads `UE_<major>.<minor>.zip` from the files bucket (`FilesBucketName`), extracts it with 7-Zip to `C:\Program Files\Epic Games\UE_<major>.<minor>`, and grants `NETWORK SERVICE` modify rights (the account the runner uses).
+
+`deploy-image-pipelines.yml` tears stacks down in reverse order (engine stacks, then base) before recreating them. It works this way because every Image Builder component and recipe is pinned to `Version: 1.0.0`, and an existing version can't be changed in place.
+
+The **runner token Lambda** (`infra-runner-token-lambda.yml`, code in `runner-token/`) signs a GitHub App JWT, exchanges it for an installation token, and returns an org runner registration token. Its credentials are in the Secrets Manager secret `/github/actions/runner-app` as JSON (`app_id`, `installation_id`, base64 `private_key`). The deploy workflow writes that secret from the `LAMBDA_APP_*` GitHub secrets before `sam deploy`; the template only references it by name and must not create it.
+
+Adding an engine version means adding a `PROJECT_NAME_5_X` env var, a `Delete5XStack` job (and adding it to `DeleteBaseStack`'s `needs`) and a `Deploy5XStack` job in `deploy-image-pipelines.yml`, plus a copy of a `run-image-pipeline-5.X.yml` workflow.
+
+## Image Builder component conventions
+
+- Component `Data` blocks use `!Sub`, so PowerShell `${...}` must be escaped as `${!...}` (e.g. `${!env:ProgramFiles(x86)}`).
+- Download URLs are template parameters with defaults at the top of `infra-base-image-pipeline.yml`. Pinned downloads (7-Zip, Git, runner, Visual Studio) each have a matching `*Sha256` parameter that is checked after download. **Change the URL and the SHA together**, or the build fails.
+  - For GitHub releases, verify a new hash against the published digest: `gh api repos/<owner>/<repo>/releases/tags/<tag> --jq '.assets[] | select(.name=="<file>") | .digest'`.
+  - The Visual Studio URL is the versioned target that `https://aka.ms/vs/17/release/vs_community.exe` redirects to (`curl -sI` shows it). The SHA256 is also the last path segment of that URL.
+- Each PowerShell step sets `$ErrorActionPreference = "Stop"` and checks the exit code (`Start-Process ... -Wait -PassThru` for installers, `$LASTEXITCODE` for native commands). MSI installers and Visual Studio also accept 3010 (reboot required).
+- Machine-wide settings must reach the runner's service account, not the build user, so use `git config --system`, not `--global`.
+
+## IAM
+
+The deploy role is `UnrealBuildServerImageBuilderRole`. Its trust policy is limited to this repo. Its permissions are AWS managed `*FullAccess` policies plus the customer-managed policy `UnrealBuildServerImage`. The policy in `README.md` is a template; the live policy restricts SNS and Secrets Manager to specific resources. When a workflow needs a new AWS permission, update both. The managed policy is at IAM's 5-version limit, so creating a version means deleting the oldest non-default one first.
+
+Required GitHub secrets: `IAM_ROLE`, `SNS_TOPIC_ARN`, `LAMBDA_APP_ID`, `LAMBDA_APP_INSTALLATION_ID`, `LAMBDA_APP_PRIVATE_KEY` (base64-encoded PEM).
