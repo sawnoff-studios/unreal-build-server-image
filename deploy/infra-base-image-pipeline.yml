@@ -59,6 +59,11 @@ Parameters:
     Default: https://download.visualstudio.microsoft.com/download/pr/95995f57-8355-4ff5-8d90-a7e1669fb3b3/051dffb68c39b9a4f15b830fdae8d08dd5620369e923262c46f27e07a428a68c/vs_Community.exe
     Description: URL of the Visual Studio 2022 Community installer
 
+  VisualStudioInstallerSha256:
+    Type: String
+    Default: 051DFFB68C39B9A4F15B830FDAE8D08DD5620369E923262C46F27E07A428A68C
+    Description: SHA256 checksum of the Visual Studio 2022 Community installer
+
 Resources:
   # EC2 instance role
   # By default, AWS Services do not have permission to perform actions on your instances. This grants
@@ -479,6 +484,13 @@ Resources:
                       Invoke-WebRequest `
                         -Uri "${VisualStudioInstallerUrl}" `
                         -OutFile $InstallerPath
+
+                      if ((Get-FileHash `
+                        -Path $InstallerPath `
+                        -Algorithm SHA256).Hash `
+                        -ne '${VisualStudioInstallerSha256}') {
+                          throw 'Computed checksum did not match'
+                      }
 
                       Write-Host "Installing Visual Studio..."
 
