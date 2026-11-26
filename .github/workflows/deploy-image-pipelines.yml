@@ -1,4 +1,4 @@
-name: Deploy Base Image Build Pipeline
+name: Deploy Image Build Pipelines
 
 on:
   workflow_dispatch:
@@ -12,11 +12,6 @@ on:
 
 env:
   PROJECT_NAME_BASE: "UnrealBuildServerBaseImage"
-  PROJECT_NAME_5_4: "Unreal54BuildServerImage"
-  PROJECT_NAME_5_5: "Unreal55BuildServerImage"
-  PROJECT_NAME_5_6: "Unreal56BuildServerImage"
-  PROJECT_NAME_5_7: "Unreal57BuildServerImage"
-  PROJECT_NAME_5_8: "Unreal58BuildServerImage"
   AWS_REGION: "ap-southeast-2"
   INSTANCE_TYPE: "c5.xlarge"
   UNREAL_FILES_BUCKET_NAME: "unreal-build-server-files"
@@ -57,9 +52,24 @@ jobs:
             SnsTopicArn=${{ secrets.SNS_TOPIC_ARN }}"
           capabilities: 'CAPABILITY_NAMED_IAM'
 
-  Deploy54Stack:
+  DeployEngineStack:
+    name: Deploy Unreal Engine ${{ matrix.unreal.major }}.${{ matrix.unreal.minor }} stack
     runs-on: ubuntu-latest
     needs: DeployBaseStack
+
+    strategy:
+      # Don't cancel other engine deploys when one fails, as that would stop them mid-update
+      fail-fast: false
+      matrix:
+        unreal:
+          - { major: 5, minor: 4 }
+          - { major: 5, minor: 5 }
+          - { major: 5, minor: 6 }
+          - { major: 5, minor: 7 }
+          - { major: 5, minor: 8 }
+
+    env:
+      PROJECT_NAME: Unreal${{ matrix.unreal.major }}${{ matrix.unreal.minor }}BuildServerImage
 
     steps:
       - name: Clone repository
@@ -69,140 +79,20 @@ jobs:
         uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ secrets.IAM_ROLE }}
-          role-session-name: ${{ env.PROJECT_NAME_5_4 }}
+          role-session-name: ${{ env.PROJECT_NAME }}
           aws-region: ${{ env.AWS_REGION }}
 
-      - name: Deploy Unreal Engine 5.4 CloudFormation stack
+      - name: Deploy Unreal Engine ${{ matrix.unreal.major }}.${{ matrix.unreal.minor }} CloudFormation stack
         uses: aws-actions/aws-cloudformation-github-deploy@v2
         id: deploy
         with:
-          name: ${{ env.PROJECT_NAME_5_4 }}Stack
+          name: ${{ env.PROJECT_NAME }}Stack
           template: ${{ github.workspace }}/deploy/infra-image-pipeline.yml
           parameter-overrides:
             "InstanceType=${{ env.INSTANCE_TYPE }},\
             ImageBuilderVersion=${{ env.IMAGE_BUILDER_VERSION }},\
             FilesBucketName=${{ env.UNREAL_FILES_BUCKET_NAME }},\
-            UnrealMajorVersion=5,\
-            UnrealMinorVersion=4,\
-            SnsTopicArn=${{ secrets.SNS_TOPIC_ARN }}"
-          capabilities: 'CAPABILITY_NAMED_IAM'
-
-  Deploy55Stack:
-    runs-on: ubuntu-latest
-    needs: DeployBaseStack
-
-    steps:
-      - name: Clone repository
-        uses: actions/checkout@v7
-
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6
-        with:
-          role-to-assume: ${{ secrets.IAM_ROLE }}
-          role-session-name: ${{ env.PROJECT_NAME_5_5 }}
-          aws-region: ${{ env.AWS_REGION }}
-
-      - name: Deploy Unreal Engine 5.5 CloudFormation stack
-        uses: aws-actions/aws-cloudformation-github-deploy@v2
-        id: deploy
-        with:
-          name: ${{ env.PROJECT_NAME_5_5 }}Stack
-          template: ${{ github.workspace }}/deploy/infra-image-pipeline.yml
-          parameter-overrides:
-            "InstanceType=${{ env.INSTANCE_TYPE }},\
-            ImageBuilderVersion=${{ env.IMAGE_BUILDER_VERSION }},\
-            FilesBucketName=${{ env.UNREAL_FILES_BUCKET_NAME }},\
-            UnrealMajorVersion=5,\
-            UnrealMinorVersion=5,\
-            SnsTopicArn=${{ secrets.SNS_TOPIC_ARN }}"
-          capabilities: 'CAPABILITY_NAMED_IAM'
-
-  Deploy56Stack:
-    runs-on: ubuntu-latest
-    needs: DeployBaseStack
-
-    steps:
-      - name: Clone repository
-        uses: actions/checkout@v7
-
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6
-        with:
-          role-to-assume: ${{ secrets.IAM_ROLE }}
-          role-session-name: ${{ env.PROJECT_NAME_5_6 }}
-          aws-region: ${{ env.AWS_REGION }}
-
-      - name: Deploy Unreal Engine 5.6 CloudFormation stack
-        uses: aws-actions/aws-cloudformation-github-deploy@v2
-        id: deploy
-        with:
-          name: ${{ env.PROJECT_NAME_5_6 }}Stack
-          template: ${{ github.workspace }}/deploy/infra-image-pipeline.yml
-          parameter-overrides:
-            "InstanceType=${{ env.INSTANCE_TYPE }},\
-            ImageBuilderVersion=${{ env.IMAGE_BUILDER_VERSION }},\
-            FilesBucketName=${{ env.UNREAL_FILES_BUCKET_NAME }},\
-            UnrealMajorVersion=5,\
-            UnrealMinorVersion=6,\
-            SnsTopicArn=${{ secrets.SNS_TOPIC_ARN }}"
-          capabilities: 'CAPABILITY_NAMED_IAM'
-
-  Deploy57Stack:
-    runs-on: ubuntu-latest
-    needs: DeployBaseStack
-
-    steps:
-      - name: Clone repository
-        uses: actions/checkout@v7
-
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6
-        with:
-          role-to-assume: ${{ secrets.IAM_ROLE }}
-          role-session-name: ${{ env.PROJECT_NAME_5_7 }}
-          aws-region: ${{ env.AWS_REGION }}
-
-      - name: Deploy Unreal Engine 5.7 CloudFormation stack
-        uses: aws-actions/aws-cloudformation-github-deploy@v2
-        id: deploy
-        with:
-          name: ${{ env.PROJECT_NAME_5_7 }}Stack
-          template: ${{ github.workspace }}/deploy/infra-image-pipeline.yml
-          parameter-overrides:
-            "InstanceType=${{ env.INSTANCE_TYPE }},\
-            ImageBuilderVersion=${{ env.IMAGE_BUILDER_VERSION }},\
-            FilesBucketName=${{ env.UNREAL_FILES_BUCKET_NAME }},\
-            UnrealMajorVersion=5,\
-            UnrealMinorVersion=7,\
-            SnsTopicArn=${{ secrets.SNS_TOPIC_ARN }}"
-          capabilities: 'CAPABILITY_NAMED_IAM'
-
-  Deploy58Stack:
-    runs-on: ubuntu-latest
-    needs: DeployBaseStack
-
-    steps:
-      - name: Clone repository
-        uses: actions/checkout@v7
-
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6
-        with:
-          role-to-assume: ${{ secrets.IAM_ROLE }}
-          role-session-name: ${{ env.PROJECT_NAME_5_8 }}
-          aws-region: ${{ env.AWS_REGION }}
-
-      - name: Deploy Unreal Engine 5.8 CloudFormation stack
-        uses: aws-actions/aws-cloudformation-github-deploy@v2
-        id: deploy
-        with:
-          name: ${{ env.PROJECT_NAME_5_8 }}Stack
-          template: ${{ github.workspace }}/deploy/infra-image-pipeline.yml
-          parameter-overrides:
-            "InstanceType=${{ env.INSTANCE_TYPE }},\
-            ImageBuilderVersion=${{ env.IMAGE_BUILDER_VERSION }},\
-            FilesBucketName=${{ env.UNREAL_FILES_BUCKET_NAME }},\
-            UnrealMajorVersion=5,\
-            UnrealMinorVersion=8,\
+            UnrealMajorVersion=${{ matrix.unreal.major }},\
+            UnrealMinorVersion=${{ matrix.unreal.minor }},\
             SnsTopicArn=${{ secrets.SNS_TOPIC_ARN }}"
           capabilities: 'CAPABILITY_NAMED_IAM'

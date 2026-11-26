@@ -1,12 +1,24 @@
-name: Run 5.5 Image Build Pipeline
+name: Run Image Build Pipeline
+run-name: Run ${{ inputs.image }} image build pipeline
 
 on:
   workflow_dispatch:
+    inputs:
+      image:
+        description: Image to build
+        type: choice
+        required: true
+        options:
+          - base
+          - "5.4"
+          - "5.5"
+          - "5.6"
+          - "5.7"
+          - "5.8"
 
 env:
-  PROJECT_NAME: "RunUnreal55BuildServerImagePipeline"
   AWS_REGION: "ap-southeast-2"
-  BUILD_IMAGE_STACK_NAME: "Unreal55BuildServerImageStack"
+  PROJECT_NAME: ${{ fromJSON('{"base":"UnrealBuildServerBaseImage","5.4":"Unreal54BuildServerImage","5.5":"Unreal55BuildServerImage","5.6":"Unreal56BuildServerImage","5.7":"Unreal57BuildServerImage","5.8":"Unreal58BuildServerImage"}')[inputs.image] }}
 
 permissions:
   id-token: write
@@ -24,17 +36,17 @@ jobs:
         uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ secrets.IAM_ROLE }}
-          role-session-name: ${{ env.PROJECT_NAME }}
+          role-session-name: Run${{ env.PROJECT_NAME }}Pipeline
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Get pipeline ARN
         id: get-pipeline-arn
         run: |
           IMAGE_STACK_PIPELINE_ARN=$(aws cloudformation describe-stacks \
-            --stack-name ${{ env.BUILD_IMAGE_STACK_NAME }} \
+            --stack-name ${{ env.PROJECT_NAME }}Stack \
             --query "Stacks[0].Outputs[?OutputKey=='ImageBuilderPipelineArn'].OutputValue" \
             --output text)
-          
+
           echo "PIPELINE_ARN=$IMAGE_STACK_PIPELINE_ARN" >> $GITHUB_OUTPUT
 
       - name: Start pipeline execution
