@@ -34,11 +34,6 @@ Parameters:
     Default: https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.1/Git-2.56.1-64-bit.exe
     Description: URL of the Git for Windows installer
 
-  GitLfsInstallerUrl:
-    Type: String
-    Default: https://github.com/git-lfs/git-lfs/releases/download/v3.4.0/git-lfs-windows-v3.4.0.exe
-    Description: URL of the Git LFS installer
-
   GitHubActionsRunnerUrl:
     Type: String
     Default: https://github.com/actions/runner/releases/download/v2.335.1/actions-runner-win-x64-2.335.1.zip
@@ -360,51 +355,6 @@ Resources:
                         throw "Git verification failed with exit code $LASTEXITCODE"
                       }
 
-
-  # Custom component to install Git LFS
-  GitLfsComponent:
-    Type: AWS::ImageBuilder::Component
-    Properties:
-      Name: Install-Git-LFS
-      Version: 1.0.0
-      Description: Installs Git LFS for Windows
-      Platform: Windows
-      Data: !Sub |
-        name: Install Git for Windows
-        description: Installs Git LFS using the official Git LFS for Windows installer
-        schemaVersion: 1.0
-
-        phases:
-          - name: build
-            steps:
-              - name: DownloadGitLfs
-                action: ExecutePowerShell
-                inputs:
-                  commands:
-                    - |
-                      $ErrorActionPreference = "Stop"
-                      $url = "${GitLfsInstallerUrl}"
-                      $installer = "C:\Windows\Temp\GitLfsInstaller.exe"
-                      Invoke-WebRequest `
-                        -Uri $url `
-                        -OutFile $installer
-
-              - name: InstallGitLfs
-                action: ExecutePowerShell
-                inputs:
-                  commands:
-                    - |
-                      $ErrorActionPreference = "Stop"
-                      $process = Start-Process `
-                        -FilePath "C:\Windows\Temp\GitLfsInstaller.exe" `
-                        -ArgumentList "/SP- /VERYSILENT /SUPPRESSMSGBOXES /NORESTART" `
-                        -Wait `
-                        -PassThru
-
-                      if ($process.ExitCode -ne 0) {
-                        throw "Git LFS installation failed with exit code $($process.ExitCode)"
-                      }
-
               - name: VerifyGitLfs
                 action: ExecutePowerShell
                 inputs:
@@ -583,7 +533,6 @@ Resources:
         - ComponentArn: !Ref CloudWatchAgentComponent
         - ComponentArn: !Ref 7ZipComponent
         - ComponentArn: !Ref GitComponent
-        - ComponentArn: !Ref GitLfsComponent
         - ComponentArn: !Ref GitHubActionsRunnerComponent
         - ComponentArn: !Ref VisualStudioComponent
 
