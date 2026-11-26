@@ -1,4 +1,4 @@
-﻿# Unreal Build Server Image
+# Unreal Build Server Image
 
 Builds an EC2 Image Builder AMI for an Unreal Engine build server
 

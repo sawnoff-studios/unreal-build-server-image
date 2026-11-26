@@ -13,7 +13,6 @@ on:
 env:
   PROJECT_NAME: "UnrealBuildServerRunnerTokenLambda"
   AWS_REGION: "ap-southeast-2"
-  LAMBDA_ZIP_FILE_PATH: "./lambda.zip"
   LAMBDA_S3_BUCKET_NAME: "unreal-build-server-files"
   GITHUB_ORGANISATION: "sawnoff-studios"
   SECRETS_MANAGER_KEY_NAME: "/github/actions/runner-app"
@@ -41,7 +40,7 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ secrets.IAM_ROLE }}
           role-session-name: ${{ env.PROJECT_NAME }}

@@ -1,4 +1,4 @@
-﻿Description: Deploys an EC2 Image Builder Pipeline that creates a self-hosted GitHub Actions runner for Unreal Engine.
+Description: Deploys an EC2 Image Builder Pipeline that creates a self-hosted GitHub Actions runner for Unreal Engine.
 
 Parameters:
   ResourceName:
@@ -42,7 +42,7 @@ Resources:
     Metadata:
       Comment: Role to be used by instance during image build.
     Properties:
-      RoleName: !Sub ${ResourceName}-${UnrealMajorVersion}.${UnrealMinorVersion}-InstanceRole
+      RoleName: !Sub ${ResourceName}-${UnrealMajorVersion}-${UnrealMinorVersion}-InstanceRole
       ManagedPolicyArns:
         - Fn::Sub: arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore
         - Fn::Sub: arn:${AWS::Partition}:iam::aws:policy/EC2InstanceProfileForImageBuilder
@@ -66,7 +66,7 @@ Resources:
     Metadata:
       Comment: Allows the instance to save log files to an S3 bucket.
     Properties:
-      PolicyName: !Sub ${ResourceName}-${UnrealMajorVersion}.${UnrealMinorVersion}-InstanceRoleLoggingPolicy
+      PolicyName: !Sub ${ResourceName}-${UnrealMajorVersion}-${UnrealMinorVersion}-InstanceRoleLoggingPolicy
       Roles:
         - Ref: InstanceRole
       PolicyDocument:
@@ -92,7 +92,7 @@ Resources:
     Metadata:
       Comment: Allows the instance to download files from an S3 bucket.
     Properties:
-      PolicyName: !Sub ${ResourceName}-${UnrealMajorVersion}.${UnrealMinorVersion}-InstanceFilesBucketPolicy
+      PolicyName: !Sub ${ResourceName}-${UnrealMajorVersion}-${UnrealMinorVersion}-InstanceFilesBucketPolicy
       Roles:
         - Ref: InstanceRole
       PolicyDocument:
@@ -112,7 +112,7 @@ Resources:
   InstanceProfile:
     Type: AWS::IAM::InstanceProfile
     Properties:
-      InstanceProfileName: !Sub ${ResourceName}-${UnrealMajorVersion}.${UnrealMinorVersion}-InstanceProfile
+      InstanceProfileName: !Sub ${ResourceName}-${UnrealMajorVersion}-${UnrealMinorVersion}-InstanceProfile
       Roles:
         - Ref: InstanceRole
 
