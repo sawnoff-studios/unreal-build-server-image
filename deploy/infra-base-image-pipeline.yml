@@ -647,7 +647,7 @@ Resources:
                   - logs:CreateLogGroup
                   - logs:CreateLogStream
                   - logs:PutLogEvents
-                Resource: arn:aws:logs:*:*
+                Resource: !Sub arn:${AWS::Partition}:logs:*:*:*
 
 
   # Invokes the Lambda Function to ensure a lowercase resource name is available.
