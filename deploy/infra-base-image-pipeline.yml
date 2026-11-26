@@ -29,10 +29,20 @@ Parameters:
     Default: https://github.com/ip7z/7zip/releases/download/26.02/7z2602-x64.exe
     Description: URL of the 7-Zip installer
 
+  SevenZipInstallerSha256:
+    Type: String
+    Default: 6745FA76DC2EA031596D8678F6F6B99C3C1B435B4164A63485ADBBC7B8D82EF0
+    Description: SHA256 checksum of the 7-Zip installer
+
   GitInstallerUrl:
     Type: String
     Default: https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.1/Git-2.56.1-64-bit.exe
     Description: URL of the Git for Windows installer
+
+  GitInstallerSha256:
+    Type: String
+    Default: C330C72E10B408CC39994BFEFDB63542B0D93D21699325C3E0BD874AF8A5A559
+    Description: SHA256 checksum of the Git for Windows installer
 
   GitHubActionsRunnerUrl:
     Type: String
@@ -272,6 +282,13 @@ Resources:
                         -Uri $url `
                         -OutFile $installer
 
+                      if ((Get-FileHash `
+                        -Path $installer `
+                        -Algorithm SHA256).Hash `
+                        -ne '${SevenZipInstallerSha256}') {
+                          throw 'Computed checksum did not match'
+                      }
+
               - name: Install7Zip
                 action: ExecutePowerShell
                 inputs:
@@ -327,6 +344,13 @@ Resources:
                       Invoke-WebRequest `
                         -Uri $url `
                         -OutFile $installer
+
+                      if ((Get-FileHash `
+                        -Path $installer `
+                        -Algorithm SHA256).Hash `
+                        -ne '${GitInstallerSha256}') {
+                          throw 'Computed checksum did not match'
+                      }
 
               - name: InstallGit
                 action: ExecutePowerShell
