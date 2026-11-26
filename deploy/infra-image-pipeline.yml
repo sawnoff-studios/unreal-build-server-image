@@ -163,6 +163,7 @@ Resources:
                   commands:
                     - |
                       $ErrorActionPreference = "Stop"
+                      $ProgressPreference = "SilentlyContinue"
                       $ZipFilePath = "C:\Windows\Temp\UnrealEngine.zip"
         
                       Write-Host "Downloading Unreal Engine binaries..."

@@ -179,6 +179,7 @@ Resources:
                   commands:
                     - |
                       $ErrorActionPreference = "Stop"
+                      $ProgressPreference = "SilentlyContinue"
                       $url = "${AwsCliInstallerUrl}"
                       $installer = "C:\Windows\Temp\AWSCLIV2.msi"
                       Invoke-WebRequest `
@@ -229,6 +230,7 @@ Resources:
                   commands:
                     - |
                       $ErrorActionPreference = "Stop"
+                      $ProgressPreference = "SilentlyContinue"
                       $url = "${CloudWatchAgentInstallerUrl}"
                       $installer = "C:\Windows\Temp\amazon-cloudwatch-agent.msi"
                       Invoke-WebRequest `
@@ -285,6 +287,7 @@ Resources:
                   commands:
                     - |
                       $ErrorActionPreference = "Stop"
+                      $ProgressPreference = "SilentlyContinue"
                       $url = "${SevenZipInstallerUrl}"
                       $installer = "C:\Windows\Temp\7ZipInstaller.exe"
                       Invoke-WebRequest `
@@ -348,6 +351,7 @@ Resources:
                   commands:
                     - |
                       $ErrorActionPreference = "Stop"
+                      $ProgressPreference = "SilentlyContinue"
                       $url = "${GitInstallerUrl}"
                       $installer = "C:\Windows\Temp\GitInstaller.exe"
                       Invoke-WebRequest `
@@ -432,6 +436,7 @@ Resources:
                 inputs:
                   commands:
                     - |
+                      $ProgressPreference = "SilentlyContinue"
                       # Create a folder under the drive root
                       New-Item -ItemType Directory -Path C:\actions-runner -Force
                       Set-Location C:\actions-runner
@@ -480,6 +485,7 @@ Resources:
                   commands:
                     - |
                       $ErrorActionPreference = "Stop"
+                      $ProgressPreference = "SilentlyContinue"
 
                       $InstallerPath = "C:\Windows\Temp\vs_community.exe"
 
