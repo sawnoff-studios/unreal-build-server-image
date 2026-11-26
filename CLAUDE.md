@@ -34,7 +34,7 @@ Stacks depend on each other through CloudFormation exports, so they must be depl
 
 Image Builder components and recipes can't be changed once a version exists, so every one takes its `Version` from the `ImageBuilderVersion` parameter. `deploy-image-pipelines.yml` passes `1.0.<run number>`, so each deploy creates new, higher versions and CloudFormation replaces them during a normal stack update. The version must keep increasing: the base image export ends in `x.x.x`, which picks the highest version. Renaming or moving the workflow file resets `github.run_number`, which would break that (changing its `name:` is fine).
 
-The **runner token Lambda** (`infra-runner-token-lambda.yml`, code in `runner-token/`) signs a GitHub App JWT, exchanges it for an installation token, and returns an org runner registration token. Its credentials are in the Secrets Manager secret `/github/actions/runner-app` as JSON (`app_id`, `installation_id`, base64 `private_key`). The deploy workflow writes that secret from the `LAMBDA_APP_*` GitHub secrets before `sam deploy`; the template only references it by name and must not create it.
+The **runner token Lambda** (`infra-runner-token-lambda.yml`, code in `runner-token/`) signs a GitHub App JWT, exchanges it for an installation token, and returns an org runner registration token. Its credentials are in the Secrets Manager secret `/github/actions/runner-app` as JSON (`app_id`, `installation_id`, `private_key` as a PEM or base64-encoded PEM). The deploy workflow writes that secret from the `LAMBDA_APP_*` GitHub secrets before `sam deploy`; the template only references it by name and must not create it.
 
 To add an engine version, add it to two places: the `DeployEngineStack` matrix in `deploy-image-pipelines.yml`, and both the `image` input options and the `PROJECT_NAME` `fromJSON` map in `run-image-pipeline.yml`.
 
@@ -51,4 +51,4 @@ To add an engine version, add it to two places: the `DeployEngineStack` matrix i
 
 The deploy role is `UnrealBuildServerImageBuilderRole`. Its trust policy is limited to this repo. Its permissions are AWS managed `*FullAccess` policies plus the customer-managed policy `UnrealBuildServerImage`. The policy in `README.md` is a template; the live policy restricts SNS and Secrets Manager to specific resources. When a workflow needs a new AWS permission, update both. The managed policy is at IAM's 5-version limit, so creating a version means deleting the oldest non-default one first. The role's `MaxSessionDuration` is 6 hours so `run-image-pipeline.yml` can wait for a build, which takes over an hour, with one set of credentials.
 
-Required GitHub secrets: `IAM_ROLE`, `SNS_TOPIC_ARN`, `LAMBDA_APP_ID`, `LAMBDA_APP_INSTALLATION_ID`, `LAMBDA_APP_PRIVATE_KEY` (base64-encoded PEM).
+Required GitHub secrets: `IAM_ROLE`, `SNS_TOPIC_ARN`, `LAMBDA_APP_ID`, `LAMBDA_APP_INSTALLATION_ID`, `LAMBDA_APP_PRIVATE_KEY` (PEM, or base64-encoded PEM).

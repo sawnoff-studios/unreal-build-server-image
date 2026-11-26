@@ -19,6 +19,15 @@ async function getSecret(secretName) {
     return JSON.parse(response.SecretString);
 }
 
+function decodePrivateKey(privateKey) {
+    // Accept the key as a PEM or as a base64-encoded PEM
+    if (privateKey.trimStart().startsWith("-----BEGIN")) {
+        return privateKey;
+    }
+
+    return atob(privateKey);
+}
+
 function createGitHubAppJWT(appId, privateKey) {
     const now = Math.floor(Date.now() / 1000);
 
@@ -94,7 +103,7 @@ exports.handler = async () => {
     
     const appJWT = createGitHubAppJWT(
         secret.app_id,
-        atob(secret.private_key)
+        decodePrivateKey(secret.private_key)
     );
 
     const installationToken =
