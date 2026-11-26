@@ -49,6 +49,6 @@ To add an engine version, add it to two places: the `DeployEngineStack` matrix i
 
 ## IAM
 
-The deploy role is `UnrealBuildServerImageBuilderRole`. Its trust policy is limited to this repo. Its permissions are AWS managed `*FullAccess` policies plus the customer-managed policy `UnrealBuildServerImage`. The policy in `README.md` is a template; the live policy restricts SNS and Secrets Manager to specific resources. When a workflow needs a new AWS permission, update both. The managed policy is at IAM's 5-version limit, so creating a version means deleting the oldest non-default one first.
+The deploy role is `UnrealBuildServerImageBuilderRole`. Its trust policy is limited to this repo. Its permissions are AWS managed `*FullAccess` policies plus the customer-managed policy `UnrealBuildServerImage`. The policy in `README.md` is a template; the live policy restricts SNS and Secrets Manager to specific resources. When a workflow needs a new AWS permission, update both. The managed policy is at IAM's 5-version limit, so creating a version means deleting the oldest non-default one first. The role's `MaxSessionDuration` is 6 hours so `run-image-pipeline.yml` can wait for a build, which takes over an hour, with one set of credentials.
 
 Required GitHub secrets: `IAM_ROLE`, `SNS_TOPIC_ARN`, `LAMBDA_APP_ID`, `LAMBDA_APP_INSTALLATION_ID`, `LAMBDA_APP_PRIVATE_KEY` (base64-encoded PEM).

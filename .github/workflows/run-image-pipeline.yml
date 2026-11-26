@@ -27,6 +27,7 @@ permissions:
 jobs:
   RunImagePipeline:
     runs-on: ubuntu-latest
+    timeout-minutes: 360
 
     steps:
       - name: Clone repository
@@ -37,6 +38,7 @@ jobs:
         with:
           role-to-assume: ${{ secrets.IAM_ROLE }}
           role-session-name: Run${{ env.PROJECT_NAME }}Pipeline
+          role-duration-seconds: 21600
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Get pipeline ARN
@@ -52,4 +54,36 @@ jobs:
       - name: Start pipeline execution
         id: start-pipeline-execution
         run: |
-          aws imagebuilder start-image-pipeline-execution --image-pipeline-arn ${{ steps.get-pipeline-arn.outputs.PIPELINE_ARN }}
+          IMAGE_ARN=$(aws imagebuilder start-image-pipeline-execution \
+            --image-pipeline-arn ${{ steps.get-pipeline-arn.outputs.PIPELINE_ARN }} \
+            --query imageBuildVersionArn \
+            --output text)
+
+          echo "Started $IMAGE_ARN"
+          echo "IMAGE_ARN=$IMAGE_ARN" >> $GITHUB_OUTPUT
+
+      - name: Wait for image build
+        run: |
+          while true; do
+            STATUS=$(aws imagebuilder get-image \
+              --image-build-version-arn ${{ steps.start-pipeline-execution.outputs.IMAGE_ARN }} \
+              --query image.state.status \
+              --output text)
+
+            echo "$(date -u +%H:%M:%S) $STATUS"
+
+            case "$STATUS" in
+              AVAILABLE)
+                exit 0
+                ;;
+              FAILED|CANCELLED|DEPRECATED|DELETED|DISABLED)
+                aws imagebuilder get-image \
+                  --image-build-version-arn ${{ steps.start-pipeline-execution.outputs.IMAGE_ARN }} \
+                  --query image.state.reason \
+                  --output text
+                exit 1
+                ;;
+            esac
+
+            sleep 60
+          done
