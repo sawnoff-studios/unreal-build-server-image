@@ -516,11 +516,17 @@ Resources:
                           "--add",
                           "Microsoft.VisualStudio.Component.VC.14.38.17.8.x86.x64",
                           "--add",
-                          "Microsoft.VisualStudio.Component.VC.14.39.17.9.x86.x64",
-                          "--add",
                           "Microsoft.VisualStudio.Component.VC.14.38.17.8.x86.x64.Spectre",
                           "--add",
-                          "Microsoft.VisualStudio.Component.VC.14.39.17.9.x86.x64.Spectre",
+                          "Microsoft.VisualStudio.Component.VC.14.38.17.8.ATL",
+                          "--add",
+                          "Microsoft.VisualStudio.Component.VC.14.44.17.14.x86.x64",
+                          "--add",
+                          "Microsoft.VisualStudio.Component.VC.14.44.17.14.ATL",
+                          "--add",
+                          "Microsoft.VisualStudio.Component.Windows11SDK.22621",
+                          "--add",
+                          "Microsoft.Net.Component.4.6.2.TargetingPack",
                           "--includeRecommended"
                         ) `
                         -Wait `
@@ -550,12 +556,23 @@ Resources:
                 inputs:
                   commands:
                     - |
+                      $ErrorActionPreference = "Stop"
                       $vswhere = "${!env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
                       $installPath = & $vswhere -latest -property installationPath
                       if (-not $installPath) {
                         throw "Visual Studio not detected"
                       }
                       Write-Host "Visual Studio installed at: $installPath"
+
+                      $toolsets = Get-ChildItem -Path "$installPath\VC\Tools\MSVC" -Directory | Select-Object -ExpandProperty Name
+                      Write-Host "MSVC toolsets: $($toolsets -join ', ')"
+
+                      # 14.38 is preferred by Unreal Engine 5.4 to 5.6, 14.44 by 5.7 and 5.8
+                      foreach ($family in "14.38", "14.44") {
+                        if (-not ($toolsets -like "$family.*")) {
+                          throw "MSVC $family toolset not installed"
+                        }
+                      }
 
 
   # Windows Server 2025 base image
