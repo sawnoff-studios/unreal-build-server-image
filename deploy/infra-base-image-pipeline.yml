@@ -381,7 +381,11 @@ Resources:
                 inputs:
                   commands:
                     - |
-                      git config --global lfs.concurrenttransfers 64
+                      $ErrorActionPreference = "Stop"
+                      git config --system lfs.concurrenttransfers 64
+                      if ($LASTEXITCODE -ne 0) {
+                        throw "Git LFS configuration failed with exit code $LASTEXITCODE"
+                      }
 
 
   # GitHub Actions Runner component
