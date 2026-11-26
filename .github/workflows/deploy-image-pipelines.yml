@@ -19,6 +19,7 @@ env:
   PROJECT_NAME_5_8: "Unreal58BuildServerImage"
   AWS_REGION: "ap-southeast-2"
   INSTANCE_TYPE: "c5.xlarge"
+  UNREAL_FILES_BUCKET_NAME: "unreal-build-server-files"
 
 permissions:
   id-token: write
