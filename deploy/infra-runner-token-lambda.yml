@@ -9,37 +9,9 @@ Parameters:
 
   SecretsManagerKeyName:
     Type: String
-    Description: Secrets Manager key containing GitHub App credentials
-
-  GitHubAppId:
-    Type: String
-    Description: GitHub App ID
-
-  GitHubAppInstallationId:
-    Type: String
-    Description: GitHub App installation ID
-
-  GitHubAppPrivateKey:
-    Type: String
-    Description: GitHub App private key
+    Description: Secrets Manager key containing GitHub App credentials, created outside this template
 
 Resources:
-  GitHubRunnerAppSecret:
-    Type: AWS::SecretsManager::Secret
-    Properties:
-      Name: !Ref SecretsManagerKeyName
-
-      Description:
-        GitHub App credentials for Actions runner registration
-
-      SecretString: !Sub
-        |
-        {
-          "app_id": "${GitHubAppId}",
-          "installation_id": "${GitHubAppInstallationId}",
-          "private_key": "${GitHubAppPrivateKey}"
-        }
-
   GitHubRunnerTokenLambda:
     Type: AWS::Serverless::Function
     Properties:
@@ -60,7 +32,7 @@ Resources:
           Statement:
             - Effect: Allow
               Action: secretsmanager:GetSecretValue
-              Resource: !Ref GitHubRunnerAppSecret
+              Resource: !Sub arn:${AWS::Partition}:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:${SecretsManagerKeyName}-??????
 
 
 Outputs:

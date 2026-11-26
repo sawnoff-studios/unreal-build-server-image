@@ -16,7 +16,7 @@ env:
   LAMBDA_ZIP_FILE_PATH: "./lambda.zip"
   LAMBDA_S3_BUCKET_NAME: "unreal-build-server-files"
   GITHUB_ORGANISATION: "sawnoff-studios"
-  SECRETS_MANAGER_KEY_NAME: "/github/actions/runner-key"
+  SECRETS_MANAGER_KEY_NAME: "/github/actions/runner-app"
 
 permissions:
   id-token: write
@@ -43,6 +43,29 @@ jobs:
           role-session-name: ${{ env.PROJECT_NAME }}
           aws-region: ${{ env.AWS_REGION }}
 
+      - name: Store GitHub App credentials
+        env:
+          APP_ID: ${{ secrets.LAMBDA_APP_ID }}
+          APP_INSTALLATION_ID: ${{ secrets.LAMBDA_APP_INSTALLATION_ID }}
+          APP_PRIVATE_KEY: ${{ secrets.LAMBDA_APP_PRIVATE_KEY }}
+        run: |
+          SECRET_STRING=$(jq -n \
+            --arg app_id "$APP_ID" \
+            --arg installation_id "$APP_INSTALLATION_ID" \
+            --arg private_key "$APP_PRIVATE_KEY" \
+            '{app_id: $app_id, installation_id: $installation_id, private_key: $private_key}')
+
+          if aws secretsmanager describe-secret --secret-id "${{ env.SECRETS_MANAGER_KEY_NAME }}" > /dev/null 2>&1; then
+            echo "$SECRET_STRING" | aws secretsmanager put-secret-value \
+              --secret-id "${{ env.SECRETS_MANAGER_KEY_NAME }}" \
+              --secret-string file:///dev/stdin > /dev/null
+          else
+            echo "$SECRET_STRING" | aws secretsmanager create-secret \
+              --name "${{ env.SECRETS_MANAGER_KEY_NAME }}" \
+              --description "GitHub App credentials for Actions runner registration" \
+              --secret-string file:///dev/stdin > /dev/null
+          fi
+
       - name: SAM validate
         run: sam validate --template-file ${{ github.workspace }}/deploy/infra-runner-token-lambda.yml
 
@@ -65,7 +88,4 @@ jobs:
             --no-fail-on-empty-changeset \
             --parameter-overrides \
               'ParameterKey=GitHubOrganisation,ParameterValue=${{ env.GITHUB_ORGANISATION }}' \
-              'ParameterKey=SecretsManagerKeyName,ParameterValue=${{ env.SECRETS_MANAGER_KEY_NAME }}' \
-              'ParameterKey=GitHubAppId,ParameterValue=${{ secrets.LAMBDA_APP_ID }}' \
-              'ParameterKey=GitHubAppInstallationId,ParameterValue=${{ secrets.LAMBDA_APP_INSTALLATION_ID }}' \
-              'ParameterKey=GitHubAppPrivateKey,ParameterValue=${{ secrets.LAMBDA_APP_PRIVATE_KEY }}'
+              'ParameterKey=SecretsManagerKeyName,ParameterValue=${{ env.SECRETS_MANAGER_KEY_NAME }}'

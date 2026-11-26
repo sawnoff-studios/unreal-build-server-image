@@ -105,7 +105,9 @@ Builds an EC2 Image Builder AMI for an Unreal Engine build server
 				"secretsManager:DeleteSecret",
 				"secretsManager:UpdateSecret",
 				"secretsmanager:GetSecretValue",
-				"secretsmanager:CreateSecret"
+				"secretsmanager:CreateSecret",
+				"secretsmanager:DescribeSecret",
+				"secretsmanager:PutSecretValue"
 			],
 			"Resource": "*"
 		}
