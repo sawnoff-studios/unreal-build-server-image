@@ -14,6 +14,41 @@ Parameters:
     Type: String
     Description: SNS topic ARN for notifications
 
+  AwsCliInstallerUrl:
+    Type: String
+    Default: https://awscli.amazonaws.com/AWSCLIV2.msi
+    Description: URL of the AWS CLI installer
+
+  CloudWatchAgentInstallerUrl:
+    Type: String
+    Default: https://s3.amazonaws.com/amazoncloudwatch-agent/windows/amd64/latest/amazon-cloudwatch-agent.msi
+    Description: URL of the Amazon CloudWatch Agent installer
+
+  SevenZipInstallerUrl:
+    Type: String
+    Default: https://github.com/ip7z/7zip/releases/download/26.02/7z2602-x64.exe
+    Description: URL of the 7-Zip installer
+
+  GitInstallerUrl:
+    Type: String
+    Default: https://github.com/git-for-windows/git/releases/download/v2.55.0.windows.2/Git-2.55.0.2-64-bit.exe
+    Description: URL of the Git for Windows installer
+
+  GitLfsInstallerUrl:
+    Type: String
+    Default: https://github.com/git-lfs/git-lfs/releases/download/v3.4.0/git-lfs-windows-v3.4.0.exe
+    Description: URL of the Git LFS installer
+
+  GitHubActionsRunnerUrl:
+    Type: String
+    Default: https://github.com/actions/runner/releases/download/v2.335.1/actions-runner-win-x64-2.335.1.zip
+    Description: URL of the GitHub Actions runner package
+
+  VisualStudioInstallerUrl:
+    Type: String
+    Default: https://aka.ms/vs/17/release/vs_community.exe
+    Description: URL of the Visual Studio 2022 Community installer
+
 Resources:
   # EC2 instance role
   # By default, AWS Services do not have permission to perform actions on your instances. This grants
@@ -111,7 +146,7 @@ Resources:
       Version: 1.0.0
       Description: Install AWS CLI for Windows
       Platform: Windows
-      Data: |
+      Data: !Sub |
         name: Installs AWS CLI
         description: Installs AWS CLI using the official installer
         schemaVersion: 1.0
@@ -125,7 +160,7 @@ Resources:
                   commands:
                     - |
                       $ErrorActionPreference = "Stop"
-                      $url = "https://awscli.amazonaws.com/AWSCLIV2.msi"
+                      $url = "${AwsCliInstallerUrl}"
                       $installer = "C:\Windows\Temp\AWSCLIV2.msi"
                       Invoke-WebRequest `
                         -Uri $url `
@@ -161,7 +196,7 @@ Resources:
       Version: 1.0.0
       Description: Install Amazon CloudWatch Agent for Windows
       Platform: Windows
-      Data: |
+      Data: !Sub |
         name: Installs CloudWatch Agent
         description: Installs Amazon CloudWatch Agent using the official installer
         schemaVersion: 1.0
@@ -175,7 +210,7 @@ Resources:
                   commands:
                     - |
                       $ErrorActionPreference = "Stop"
-                      $url = "https://s3.amazonaws.com/amazoncloudwatch-agent/windows/amd64/latest/amazon-cloudwatch-agent.msi"
+                      $url = "${CloudWatchAgentInstallerUrl}"
                       $installer = "C:\Windows\Temp\amazon-cloudwatch-agent.msi"
                       Invoke-WebRequest `
                         -Uri $url `
@@ -217,7 +252,7 @@ Resources:
       Version: 1.0.0
       Description: Install 7-Zip for Windows
       Platform: Windows
-      Data: |
+      Data: !Sub |
         name: Installs 7-Zip for Windows
         description: Installs 7-Zip using the official installer
         schemaVersion: 1.0
@@ -231,7 +266,7 @@ Resources:
                   commands:
                     - |
                       $ErrorActionPreference = "Stop"
-                      $url = "https://github.com/ip7z/7zip/releases/download/26.02/7z2602-x64.exe"
+                      $url = "${SevenZipInstallerUrl}"
                       $installer = "C:\Windows\Temp\7ZipInstaller.exe"
                       Invoke-WebRequest `
                         -Uri $url `
@@ -273,7 +308,7 @@ Resources:
       Version: 1.0.0
       Description: Installs Git for Windows
       Platform: Windows
-      Data: |
+      Data: !Sub |
         name: Install Git for Windows
         description: Installs Git using the official Git for Windows installer
         schemaVersion: 1.0
@@ -287,7 +322,7 @@ Resources:
                   commands:
                     - |
                       $ErrorActionPreference = "Stop"
-                      $url = "https://github.com/git-for-windows/git/releases/download/v2.55.0.windows.2/Git-2.55.0.2-64-bit.exe"
+                      $url = "${GitInstallerUrl}"
                       $installer = "C:\Windows\Temp\GitInstaller.exe"
                       Invoke-WebRequest `
                         -Uri $url `
@@ -329,7 +364,7 @@ Resources:
       Version: 1.0.0
       Description: Installs Git LFS for Windows
       Platform: Windows
-      Data: |
+      Data: !Sub |
         name: Install Git for Windows
         description: Installs Git LFS using the official Git LFS for Windows installer
         schemaVersion: 1.0
@@ -343,7 +378,7 @@ Resources:
                   commands:
                     - |
                       $ErrorActionPreference = "Stop"
-                      $url = "https://github.com/git-lfs/git-lfs/releases/download/v3.4.0/git-lfs-windows-v3.4.0.exe"
+                      $url = "${GitLfsInstallerUrl}"
                       $installer = "C:\Windows\Temp\GitLfsInstaller.exe"
                       Invoke-WebRequest `
                         -Uri $url `
@@ -396,7 +431,7 @@ Resources:
       Description: Installs the GitHub Actions runner on Windows
       Platform: Windows
       Version: '1.0.0'
-      Data: |
+      Data: !Sub |
         name: Install-GitHub-Actions-Runner
         description: Installs GitHub Actions runner binaries
         schemaVersion: 1.0
@@ -415,7 +450,7 @@ Resources:
 
                       # Download the latest runner package
                       Invoke-WebRequest `
-                        -Uri https://github.com/actions/runner/releases/download/v2.335.1/actions-runner-win-x64-2.335.1.zip `
+                        -Uri ${GitHubActionsRunnerUrl} `
                         -OutFile actions-runner.zip
 
                       # Validate the hash
@@ -443,7 +478,7 @@ Resources:
       Platform: Windows
       Version: 1.0.0
       Description: Installs Visual Studio 2022 Community Edition
-      Data: |
+      Data: !Sub |
         name: Install Visual Studio 2022 Community
         description: Downloads and installs Visual Studio 2022 Community
         schemaVersion: 1.0
@@ -463,7 +498,7 @@ Resources:
                       Write-Host "Downloading Visual Studio Community installer..."
 
                       Invoke-WebRequest `
-                        -Uri "https://aka.ms/vs/17/release/vs_community.exe" `
+                        -Uri "${VisualStudioInstallerUrl}" `
                         -OutFile $InstallerPath
 
                       Write-Host "Installing Visual Studio..."
@@ -514,7 +549,7 @@ Resources:
                 inputs:
                   commands:
                     - |
-                      $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+                      $vswhere = "${!env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
                       $installPath = & $vswhere -latest -property installationPath
                       if (-not $installPath) {
                         throw "Visual Studio not detected"
