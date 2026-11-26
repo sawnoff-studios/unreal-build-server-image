@@ -14,6 +14,10 @@ Parameters:
     Type: String
     Description: SNS topic ARN for notifications
 
+  ImageBuilderVersion:
+    Type: String
+    Description: Semantic version for the Image Builder components and recipe, which must increase on every deploy
+
   AwsCliInstallerUrl:
     Type: String
     Default: https://awscli.amazonaws.com/AWSCLIV2.msi
@@ -158,7 +162,7 @@ Resources:
     Type: AWS::ImageBuilder::Component
     Properties:
       Name: Install-AWS-CLI
-      Version: 1.0.0
+      Version: !Ref ImageBuilderVersion
       Description: Install AWS CLI for Windows
       Platform: Windows
       Data: !Sub |
@@ -208,7 +212,7 @@ Resources:
     Type: AWS::ImageBuilder::Component
     Properties:
       Name: Install-CloudWatch-Agent
-      Version: 1.0.0
+      Version: !Ref ImageBuilderVersion
       Description: Install Amazon CloudWatch Agent for Windows
       Platform: Windows
       Data: !Sub |
@@ -264,7 +268,7 @@ Resources:
     Type: AWS::ImageBuilder::Component
     Properties:
       Name: Install-7Zip
-      Version: 1.0.0
+      Version: !Ref ImageBuilderVersion
       Description: Install 7-Zip for Windows
       Platform: Windows
       Data: !Sub |
@@ -327,7 +331,7 @@ Resources:
     Type: AWS::ImageBuilder::Component
     Properties:
       Name: Install-Git
-      Version: 1.0.0
+      Version: !Ref ImageBuilderVersion
       Description: Installs Git for Windows
       Platform: Windows
       Data: !Sub |
@@ -414,7 +418,7 @@ Resources:
       Name: Install-GitHub-Actions-Runner
       Description: Installs the GitHub Actions runner on Windows
       Platform: Windows
-      Version: '1.0.0'
+      Version: !Ref ImageBuilderVersion
       Data: !Sub |
         name: Install-GitHub-Actions-Runner
         description: Installs GitHub Actions runner binaries
@@ -460,7 +464,7 @@ Resources:
     Properties:
       Name: Install-VisualStudio-2022-Community
       Platform: Windows
-      Version: 1.0.0
+      Version: !Ref ImageBuilderVersion
       Description: Installs Visual Studio 2022 Community Edition
       Data: !Sub |
         name: Install Visual Studio 2022 Community
@@ -553,7 +557,7 @@ Resources:
     Type: AWS::ImageBuilder::ImageRecipe
     Properties:
       Name: !Sub ${ResourceName}
-      Version: 1.0.0
+      Version: !Ref ImageBuilderVersion
       # ${AWS::Partition} returns the partition where you are running the CloudFormation template. For standard AWS regions, the
       # partition is aws. For resources elsewhere, the partition is aws-partitionname. For example, China (Beijing and Ningxia)
       # regions use aws-cn and AWS GovCloud (US) regions are aws-us-gov.

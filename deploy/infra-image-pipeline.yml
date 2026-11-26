@@ -26,6 +26,10 @@ Parameters:
     Type: String
     Description: SNS topic ARN for notifications
 
+  ImageBuilderVersion:
+    Type: String
+    Description: Semantic version for the Image Builder component and recipe, which must increase on every deploy
+
 
 Resources:
   # EC2 instance role
@@ -143,8 +147,7 @@ Resources:
       Name: !Sub Install-Unreal-Engine-${UnrealMajorVersion}-${UnrealMinorVersion}
       Description: !Sub Installs Unreal Engine ${UnrealMajorVersion}.${UnrealMinorVersion}
       Platform: Windows
-      Version: 1.0.0
-      ChangeDescription: Initial Unreal Engine component
+      Version: !Ref ImageBuilderVersion
 
       Data: !Sub |
         name: Install Unreal Engine
@@ -224,7 +227,7 @@ Resources:
     Type: AWS::ImageBuilder::ImageRecipe
     Properties:
       Name: !Sub ${ResourceName}-${UnrealMajorVersion}-${UnrealMinorVersion}
-      Version: 1.0.0
+      Version: !Ref ImageBuilderVersion
       ParentImage: !ImportValue UnrealBuildServerBaseImage
       BlockDeviceMappings:
         - DeviceName: /dev/sda1

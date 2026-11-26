@@ -22,7 +22,7 @@ gh workflow run run-base-image-pipeline.yml
 gh workflow run run-image-pipeline-5.7.yml   # one workflow per engine version
 ```
 
-**Pushing to `main` deploys.** The `deploy-*` workflows run on pushes that touch their templates. `deploy-image-pipelines.yml` deletes and recreates every image pipeline stack (base + all engine versions), so don't push casually.
+**Pushing to `main` deploys.** The `deploy-*` workflows run on pushes that touch their templates, so don't push casually.
 
 ## Architecture
 
@@ -32,7 +32,7 @@ Stacks depend on each other through CloudFormation exports, so they must be depl
 2. **Base image pipeline** (`infra-base-image-pipeline.yml`) installs the AWS CLI, CloudWatch Agent, 7-Zip, Git (with its bundled Git LFS), the GitHub Actions runner and Visual Studio 2022. It exports `UnrealBuildServerBaseImage`, an Image Builder image ARN ending in `/x.x.x` so engine builds always use the latest base image. Image ARNs are lowercase, which is why the template has a small Lambda-backed `Custom::Lowercase` resource.
 3. **Engine image pipelines** (`infra-image-pipeline.yml`): one stack per Unreal version from a single template, parameterised by `UnrealMajorVersion`/`UnrealMinorVersion`. Each downloads `UE_<major>.<minor>.zip` from the files bucket (`FilesBucketName`), extracts it with 7-Zip to `C:\Program Files\Epic Games\UE_<major>.<minor>`, and grants `NETWORK SERVICE` modify rights (the account the runner uses).
 
-`deploy-image-pipelines.yml` tears stacks down in reverse order (engine stacks, then base) before recreating them. It works this way because every Image Builder component and recipe is pinned to `Version: 1.0.0`, and an existing version can't be changed in place.
+Image Builder components and recipes can't be changed once a version exists, so every one takes its `Version` from the `ImageBuilderVersion` parameter. `deploy-image-pipelines.yml` passes `1.0.<run number>`, so each deploy creates new, higher versions and CloudFormation replaces them during a normal stack update. The version must keep increasing: the base image export ends in `x.x.x`, which picks the highest version. Renaming the workflow resets `github.run_number`, which would break that.
 
 The **runner token Lambda** (`infra-runner-token-lambda.yml`, code in `runner-token/`) signs a GitHub App JWT, exchanges it for an installation token, and returns an org runner registration token. Its credentials are in the Secrets Manager secret `/github/actions/runner-app` as JSON (`app_id`, `installation_id`, base64 `private_key`). The deploy workflow writes that secret from the `LAMBDA_APP_*` GitHub secrets before `sam deploy`; the template only references it by name and must not create it.
 

@@ -20,135 +20,15 @@ env:
   AWS_REGION: "ap-southeast-2"
   INSTANCE_TYPE: "c5.xlarge"
   UNREAL_FILES_BUCKET_NAME: "unreal-build-server-files"
+  IMAGE_BUILDER_VERSION: "1.0.${{ github.run_number }}"
 
 permissions:
   id-token: write
   contents: read
 
 jobs:
-  Delete54Stack:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Clone repository
-        uses: actions/checkout@v7
-
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6
-        with:
-          role-to-assume: ${{ secrets.IAM_ROLE }}
-          role-session-name: ${{ env.PROJECT_NAME_5_4 }}
-          aws-region: ${{ env.AWS_REGION }}
-
-      - name: Remove existing CloudFormation stacks
-        run: |
-          # Unreal Engine 5.4
-          aws cloudformation delete-stack --stack-name ${{ env.PROJECT_NAME_5_4 }}Stack
-          aws cloudformation wait stack-delete-complete --stack-name ${{ env.PROJECT_NAME_5_4 }}Stack
-
-  Delete55Stack:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Clone repository
-        uses: actions/checkout@v7
-
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6
-        with:
-          role-to-assume: ${{ secrets.IAM_ROLE }}
-          role-session-name: ${{ env.PROJECT_NAME_5_5 }}
-          aws-region: ${{ env.AWS_REGION }}
-
-      - name: Remove existing CloudFormation stacks
-        run: |
-          # Unreal Engine 5.5
-          aws cloudformation delete-stack --stack-name ${{ env.PROJECT_NAME_5_5 }}Stack
-          aws cloudformation wait stack-delete-complete --stack-name ${{ env.PROJECT_NAME_5_5 }}Stack
-
-  Delete56Stack:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Clone repository
-        uses: actions/checkout@v7
-
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6
-        with:
-          role-to-assume: ${{ secrets.IAM_ROLE }}
-          role-session-name: ${{ env.PROJECT_NAME_5_6 }}
-          aws-region: ${{ env.AWS_REGION }}
-
-      - name: Remove existing CloudFormation stacks
-        run: |
-          # Unreal Engine 5.4
-          aws cloudformation delete-stack --stack-name ${{ env.PROJECT_NAME_5_6 }}Stack
-          aws cloudformation wait stack-delete-complete --stack-name ${{ env.PROJECT_NAME_5_6 }}Stack
-
-  Delete57Stack:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Clone repository
-        uses: actions/checkout@v7
-
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6
-        with:
-          role-to-assume: ${{ secrets.IAM_ROLE }}
-          role-session-name: ${{ env.PROJECT_NAME_5_7 }}
-          aws-region: ${{ env.AWS_REGION }}
-
-      - name: Remove existing CloudFormation stacks
-        run: |
-          # Unreal Engine 5.4
-          aws cloudformation delete-stack --stack-name ${{ env.PROJECT_NAME_5_7 }}Stack
-          aws cloudformation wait stack-delete-complete --stack-name ${{ env.PROJECT_NAME_5_7 }}Stack
-
-  Delete58Stack:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Clone repository
-        uses: actions/checkout@v7
-
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6
-        with:
-          role-to-assume: ${{ secrets.IAM_ROLE }}
-          role-session-name: ${{ env.PROJECT_NAME_5_8 }}
-          aws-region: ${{ env.AWS_REGION }}
-
-      - name: Remove existing CloudFormation stacks
-        run: |
-          # Unreal Engine 5.4
-          aws cloudformation delete-stack --stack-name ${{ env.PROJECT_NAME_5_8 }}Stack
-          aws cloudformation wait stack-delete-complete --stack-name ${{ env.PROJECT_NAME_5_8 }}Stack
-
-  DeleteBaseStack:
-    runs-on: ubuntu-latest
-    needs: [Delete54Stack, Delete55Stack, Delete56Stack, Delete57Stack, Delete58Stack]
-
-    steps:
-      - name: Clone repository
-        uses: actions/checkout@v7
-
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6
-        with:
-          role-to-assume: ${{ secrets.IAM_ROLE }}
-          role-session-name: ${{ env.PROJECT_NAME_BASE }}
-          aws-region: ${{ env.AWS_REGION }}
-
-      - name: Remove existing CloudFormation stacks
-        run: |
-          aws cloudformation delete-stack --stack-name ${{ env.PROJECT_NAME_BASE }}Stack
-          aws cloudformation wait stack-delete-complete --stack-name ${{ env.PROJECT_NAME_BASE }}Stack
-
   DeployBaseStack:
     runs-on: ubuntu-latest
-    needs: DeleteBaseStack
 
     steps:
       - name: Clone repository
@@ -169,6 +49,7 @@ jobs:
           template: ${{ github.workspace }}/deploy/infra-base-image-pipeline.yml
           parameter-overrides:
             "InstanceType=${{ env.INSTANCE_TYPE }},\
+            ImageBuilderVersion=${{ env.IMAGE_BUILDER_VERSION }},\
             SnsTopicArn=${{ secrets.SNS_TOPIC_ARN }}"
           capabilities: 'CAPABILITY_NAMED_IAM'
 
@@ -195,6 +76,7 @@ jobs:
           template: ${{ github.workspace }}/deploy/infra-image-pipeline.yml
           parameter-overrides:
             "InstanceType=${{ env.INSTANCE_TYPE }},\
+            ImageBuilderVersion=${{ env.IMAGE_BUILDER_VERSION }},\
             FilesBucketName=${{ env.UNREAL_FILES_BUCKET_NAME }},\
             UnrealMajorVersion=5,\
             UnrealMinorVersion=4,\
@@ -224,6 +106,7 @@ jobs:
           template: ${{ github.workspace }}/deploy/infra-image-pipeline.yml
           parameter-overrides:
             "InstanceType=${{ env.INSTANCE_TYPE }},\
+            ImageBuilderVersion=${{ env.IMAGE_BUILDER_VERSION }},\
             FilesBucketName=${{ env.UNREAL_FILES_BUCKET_NAME }},\
             UnrealMajorVersion=5,\
             UnrealMinorVersion=5,\
@@ -253,6 +136,7 @@ jobs:
           template: ${{ github.workspace }}/deploy/infra-image-pipeline.yml
           parameter-overrides:
             "InstanceType=${{ env.INSTANCE_TYPE }},\
+            ImageBuilderVersion=${{ env.IMAGE_BUILDER_VERSION }},\
             FilesBucketName=${{ env.UNREAL_FILES_BUCKET_NAME }},\
             UnrealMajorVersion=5,\
             UnrealMinorVersion=6,\
@@ -282,6 +166,7 @@ jobs:
           template: ${{ github.workspace }}/deploy/infra-image-pipeline.yml
           parameter-overrides:
             "InstanceType=${{ env.INSTANCE_TYPE }},\
+            ImageBuilderVersion=${{ env.IMAGE_BUILDER_VERSION }},\
             FilesBucketName=${{ env.UNREAL_FILES_BUCKET_NAME }},\
             UnrealMajorVersion=5,\
             UnrealMinorVersion=7,\
@@ -311,6 +196,7 @@ jobs:
           template: ${{ github.workspace }}/deploy/infra-image-pipeline.yml
           parameter-overrides:
             "InstanceType=${{ env.INSTANCE_TYPE }},\
+            ImageBuilderVersion=${{ env.IMAGE_BUILDER_VERSION }},\
             FilesBucketName=${{ env.UNREAL_FILES_BUCKET_NAME }},\
             UnrealMajorVersion=5,\
             UnrealMinorVersion=8,\
