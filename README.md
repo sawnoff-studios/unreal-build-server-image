@@ -96,7 +96,8 @@ Replace `[Region]` and `[AccountId]` with your own values.
 				"imagebuilder:CreateComponent",
 				"imagebuilder:DeleteImagePipeline",
 				"imagebuilder:DeleteImageRecipe",
-				"imagebuilder:UpdateInfrastructureConfiguration"
+				"imagebuilder:UpdateInfrastructureConfiguration",
+				"imagebuilder:UpdateImagePipeline"
 			],
 			"Resource": "*"
 		},
