@@ -73,16 +73,12 @@ jobs:
       - name: SAM validate
         run: sam validate --template-file ${{ github.workspace }}/deploy/infra-runner-token-lambda.yml
 
-      - name: NPM install
-        run: npm ci --prefix ${{ github.workspace }}/runner-token
-
       - name: SAM build
         run: sam build -t ${{ github.workspace }}/deploy/infra-runner-token-lambda.yml
 
       - name: SAM deploy
         run: |
           sam deploy \
-            --template-file ${{ github.workspace }}/deploy/infra-runner-token-lambda.yml \
             --stack-name ${{ env.PROJECT_NAME }}Stack \
             --s3-bucket ${{ env.LAMBDA_S3_BUCKET_NAME }} \
             --s3-prefix runner-token-lambda \

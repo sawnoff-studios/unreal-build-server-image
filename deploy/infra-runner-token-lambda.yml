@@ -14,6 +14,9 @@ Parameters:
 Resources:
   GitHubRunnerTokenLambda:
     Type: AWS::Serverless::Function
+    Metadata:
+      BuildProperties:
+        UseNpmCi: true
     Properties:
       FunctionName: github-runner-token
       Description: Creates GitHub Actions runner registration tokens using a GitHub App
