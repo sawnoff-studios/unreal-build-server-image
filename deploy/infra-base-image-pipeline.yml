@@ -18,6 +18,12 @@ Parameters:
     Type: String
     Description: Semantic version for the Image Builder components and recipe, which must increase on every deploy
 
+  ImageRetentionCount:
+    Type: Number
+    Default: 3
+    MinValue: 1
+    Description: Number of most recent images to keep, older images and their AMIs and snapshots are deleted
+
   AwsCliInstallerUrl:
     Type: String
     Default: https://awscli.amazonaws.com/AWSCLIV2.msi
@@ -611,6 +617,53 @@ Resources:
         Ref: DistributionConfiguration
       Status:
         ENABLED
+
+
+  # Lifecycle execution role
+  # Allows Image Builder to delete old images. The path matches the instance role so the deploy
+  # role's existing IAM permissions cover it.
+  # https://docs.aws.amazon.com/imagebuilder/latest/userguide/image-lifecycle-prerequisites.html
+  LifecycleRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub ${ResourceName}-LifecycleRole
+      ManagedPolicyArns:
+        - !Sub arn:${AWS::Partition}:iam::aws:policy/service-role/EC2ImageBuilderLifecycleExecutionPolicy
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Action:
+              - sts:AssumeRole
+            Effect: Allow
+            Principal:
+              Service:
+                - !Sub 'imagebuilder.${AWS::URLSuffix}'
+      Path: /executionServiceEC2Role/
+
+
+  # Image lifecycle policy
+  # Keeps the most recent images and deletes older ones, along with their AMIs and snapshots.
+  # https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-imagebuilder-lifecyclepolicy.html
+  LifecyclePolicy:
+    Type: AWS::ImageBuilder::LifecyclePolicy
+    Properties:
+      Name: !Sub ${ResourceName}-Lifecycle
+      Description: !Sub Keeps the ${ImageRetentionCount} most recent ${ResourceName} images
+      ExecutionRole: !GetAtt LifecycleRole.Arn
+      ResourceType: AMI_IMAGE
+      ResourceSelection:
+        Recipes:
+          - Name: !GetAtt ImageRecipe.Name
+            SemanticVersion: x.x.x
+      PolicyDetails:
+        - Action:
+            Type: DELETE
+            IncludeResources:
+              Amis: true
+              Snapshots: true
+          Filter:
+            Type: COUNT
+            Value: !Ref ImageRetentionCount
 
 
   # A CloudFormation export is used to allow future stacks to use the output image from this stack.
