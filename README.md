@@ -112,7 +112,7 @@ The GitHub Actions role needs this policy and no AWS managed policies. Replace `
 				"iam:RemoveRoleFromInstanceProfile"
 			],
 			"Resource": [
-				"arn:aws:iam::[AccountId]:role/executionServiceEC2Role/WindowsServer2025-Unreal-Engine-*",
+				"arn:aws:iam::[AccountId]:role/*WindowsServer2025-Unreal-Engine-*",
 				"arn:aws:iam::[AccountId]:role/UnrealBuildServerBaseImageStack-LowerCaseLambdaRole-*",
 				"arn:aws:iam::[AccountId]:role/UnrealBuildServerRunnerTo-GitHubRunnerTokenLambdaRo-*",
 				"arn:aws:iam::[AccountId]:instance-profile/WindowsServer2025-Unreal-Engine-*"
@@ -126,7 +126,7 @@ The GitHub Actions role needs this policy and no AWS managed policies. Replace `
 				"iam:DetachRolePolicy"
 			],
 			"Resource": [
-				"arn:aws:iam::[AccountId]:role/executionServiceEC2Role/WindowsServer2025-Unreal-Engine-*",
+				"arn:aws:iam::[AccountId]:role/*WindowsServer2025-Unreal-Engine-*",
 				"arn:aws:iam::[AccountId]:role/UnrealBuildServerBaseImageStack-LowerCaseLambdaRole-*",
 				"arn:aws:iam::[AccountId]:role/UnrealBuildServerRunnerTo-GitHubRunnerTokenLambdaRo-*"
 			],
@@ -146,7 +146,7 @@ The GitHub Actions role needs this policy and no AWS managed policies. Replace `
 			"Effect": "Allow",
 			"Action": "iam:PassRole",
 			"Resource": [
-				"arn:aws:iam::[AccountId]:role/executionServiceEC2Role/WindowsServer2025-Unreal-Engine-*",
+				"arn:aws:iam::[AccountId]:role/*WindowsServer2025-Unreal-Engine-*",
 				"arn:aws:iam::[AccountId]:role/UnrealBuildServerBaseImageStack-LowerCaseLambdaRole-*",
 				"arn:aws:iam::[AccountId]:role/UnrealBuildServerRunnerTo-GitHubRunnerTokenLambdaRo-*"
 			],
