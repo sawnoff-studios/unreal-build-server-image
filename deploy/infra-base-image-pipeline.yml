@@ -575,6 +575,8 @@ Resources:
             VolumeSize: 250
             VolumeType: gp3
       Components:
+        # Install the latest Windows updates first, as the parent image may be weeks old
+        - ComponentArn: !Sub arn:${AWS::Partition}:imagebuilder:${AWS::Region}:aws:component/update-windows/x.x.x
         - ComponentArn: !Ref AwsCliComponent
         - ComponentArn: !Ref CloudWatchAgentComponent
         - ComponentArn: !Ref 7ZipComponent
