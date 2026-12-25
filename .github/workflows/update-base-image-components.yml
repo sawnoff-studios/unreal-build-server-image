@@ -1,0 +1,40 @@
+name: Update Base Image Components
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Every Monday at 09:00 AEST
+    - cron: "0 23 * * 0"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  UpdateComponents:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@v7
+
+      - name: Check for component updates
+        id: update
+        run: python3 .github/scripts/update_components.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: update-base-image-components
+          delete-branch: true
+          commit-message: Update base image components
+          title: Update base image components
+          body: |
+            Updates the pinned component versions in `deploy/infra-base-image-pipeline.yml`.
+
+            ${{ steps.update.outputs.summary }}
+
+            Merging this will redeploy the image pipelines. Run the **Run Base Image Build Pipeline** workflow afterwards to build a new image.
+          add-paths: deploy/infra-base-image-pipeline.yml
