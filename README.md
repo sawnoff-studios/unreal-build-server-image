@@ -135,7 +135,8 @@ The GitHub Actions role needs this policy and no AWS managed policies. Replace `
 					"iam:PolicyARN": [
 						"arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore",
 						"arn:aws:iam::aws:policy/EC2InstanceProfileForImageBuilder",
-						"arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+						"arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+						"arn:aws:iam::aws:policy/service-role/EC2ImageBuilderLifecycleExecutionPolicy"
 					]
 				}
 			}
@@ -153,7 +154,8 @@ The GitHub Actions role needs this policy and no AWS managed policies. Replace `
 				"StringEquals": {
 					"iam:PassedToService": [
 						"ec2.amazonaws.com",
-						"lambda.amazonaws.com"
+						"lambda.amazonaws.com",
+						"imagebuilder.amazonaws.com"
 					]
 				}
 			}
@@ -173,26 +175,11 @@ The GitHub Actions role needs this policy and no AWS managed policies. Replace `
 			"Sid": "ManageImageBuilder",
 			"Effect": "Allow",
 			"Action": [
-				"imagebuilder:CreateComponent",
-				"imagebuilder:GetComponent",
-				"imagebuilder:DeleteComponent",
-				"imagebuilder:CreateImageRecipe",
-				"imagebuilder:GetImageRecipe",
-				"imagebuilder:DeleteImageRecipe",
-				"imagebuilder:CreateInfrastructureConfiguration",
-				"imagebuilder:GetInfrastructureConfiguration",
-				"imagebuilder:UpdateInfrastructureConfiguration",
-				"imagebuilder:DeleteInfrastructureConfiguration",
-				"imagebuilder:CreateDistributionConfiguration",
-				"imagebuilder:GetDistributionConfiguration",
-				"imagebuilder:UpdateDistributionConfiguration",
-				"imagebuilder:DeleteDistributionConfiguration",
-				"imagebuilder:CreateImagePipeline",
-				"imagebuilder:GetImagePipeline",
-				"imagebuilder:UpdateImagePipeline",
-				"imagebuilder:DeleteImagePipeline",
-				"imagebuilder:StartImagePipelineExecution",
-				"imagebuilder:GetImage"
+				"imagebuilder:Create*",
+				"imagebuilder:Get*",
+				"imagebuilder:Update*",
+				"imagebuilder:Delete*",
+				"imagebuilder:StartImagePipelineExecution"
 			],
 			"Resource": [
 				"arn:aws:imagebuilder:[Region]:[AccountId]:component/install-*",
@@ -200,14 +187,21 @@ The GitHub Actions role needs this policy and no AWS managed policies. Replace `
 				"arn:aws:imagebuilder:[Region]:[AccountId]:infrastructure-configuration/windowsserver2025-unreal-engine-*",
 				"arn:aws:imagebuilder:[Region]:[AccountId]:distribution-configuration/windowsserver2025-unreal-engine-*",
 				"arn:aws:imagebuilder:[Region]:[AccountId]:image-pipeline/windowsserver2025-unreal-engine-*",
+				"arn:aws:imagebuilder:[Region]:[AccountId]:lifecycle-policy/windowsserver2025-unreal-engine-*",
 				"arn:aws:imagebuilder:[Region]:[AccountId]:image/windowsserver2025-unreal-engine-*"
 			]
 		},
 		{
-			"Sid": "ReadAwsParentImages",
+			"Sid": "ReadAwsImagesAndComponents",
 			"Effect": "Allow",
-			"Action": "imagebuilder:GetImage",
-			"Resource": "arn:aws:imagebuilder:[Region]:aws:image/*"
+			"Action": [
+				"imagebuilder:GetImage",
+				"imagebuilder:GetComponent"
+			],
+			"Resource": [
+				"arn:aws:imagebuilder:[Region]:aws:image/*",
+				"arn:aws:imagebuilder:[Region]:aws:component/*"
+			]
 		},
 		{
 			"Sid": "ManageLambdaFunctions",
