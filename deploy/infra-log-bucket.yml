@@ -5,6 +5,12 @@ Parameters:
     Type: String
     Description: Name of the S3 bucket for EC2 Image Builder logs
 
+  LogRetentionDays:
+    Type: Number
+    Default: 90
+    MinValue: 1
+    Description: Number of days to keep Image Builder logs
+
 Resources:
   # Image builder log bucket
   ImageBuilderLogBucket:
@@ -25,6 +31,16 @@ Resources:
         RestrictPublicBuckets: true
       VersioningConfiguration:
         Status: Enabled
+      # Expire old logs, and the previous versions left behind by versioning
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireLogs
+            Status: Enabled
+            ExpirationInDays: !Ref LogRetentionDays
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 7
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 7
 
 Outputs:
   ImageBuilderLogBucketName:
