@@ -28,9 +28,11 @@ gh workflow run run-image-pipeline.yml -f image=5.7
 
 Stacks depend on each other through CloudFormation exports, so they must be deployed in this order:
 
-1. **Log bucket** (`infra-log-bucket.yml`) exports `ImageBuilderLogBucketName`, imported by both pipeline templates.
-2. **Base image pipeline** (`infra-base-image-pipeline.yml`) installs the AWS CLI, CloudWatch Agent, 7-Zip, Git (with its bundled Git LFS), the GitHub Actions runner and Visual Studio 2022. It exports `UnrealBuildServerBaseImage`, an Image Builder image ARN ending in `/x.x.x` so engine builds always use the latest base image. Image ARNs are lowercase, which is why the template has a small Lambda-backed `Custom::Lowercase` resource.
+1. **Log bucket** (`infra-log-bucket.yml`) exports `ImageBuilderLogBucketName`, imported by both pipeline templates. Logs expire after `LogRetentionDays` (90).
+2. **Base image pipeline** (`infra-base-image-pipeline.yml`) runs the AWS-managed `update-windows` component first, then installs the AWS CLI, CloudWatch Agent, 7-Zip, Git (with its bundled Git LFS), the GitHub Actions runner and Visual Studio 2022. It exports `UnrealBuildServerBaseImage`, an Image Builder image ARN ending in `/x.x.x` so engine builds always use the latest base image. Image ARNs are lowercase, which is why the template has a small Lambda-backed `Custom::Lowercase` resource.
 3. **Engine image pipelines** (`infra-image-pipeline.yml`): one stack per Unreal version from a single template, parameterised by `UnrealMajorVersion`/`UnrealMinorVersion`. Each downloads `UE_<major>.<minor>.zip` from the files bucket (`FilesBucketName`), extracts it with 7-Zip to `C:\Program Files\Epic Games\UE_<major>.<minor>`, and grants `NETWORK SERVICE` modify rights (the account the runner uses).
+
+Both pipeline templates have an `AWS::ImageBuilder::LifecyclePolicy` that keeps the newest `ImageRetentionCount` (3) images of their recipe and deletes older images with their AMIs and snapshots. Its execution role uses the `/executionServiceEC2Role/` path and `WindowsServer2025-Unreal-Engine-*` name so the deploy role's existing IAM patterns cover it.
 
 Image Builder components and recipes can't be changed once a version exists, so every one takes its `Version` from the `ImageBuilderVersion` parameter. `deploy-image-pipelines.yml` passes `1.0.<run number>`, so each deploy creates new, higher versions and CloudFormation replaces them during a normal stack update. The version must keep increasing: the base image export ends in `x.x.x`, which picks the highest version. Renaming or moving the workflow file resets `github.run_number`, which would break that (changing its `name:` is fine).
 
