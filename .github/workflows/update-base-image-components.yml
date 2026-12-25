@@ -38,3 +38,4 @@ jobs:
 
             Merging this will redeploy the image pipelines. Run the **Run Image Build Pipeline** workflow with the `base` image afterwards to build a new image.
           add-paths: deploy/infra-base-image-pipeline.yml
+          assignees: maceage
